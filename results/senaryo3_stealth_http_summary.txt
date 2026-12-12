@@ -1,0 +1,5 @@
+Senaryo: senaryo3_stealth
+----------------------------------------
+Normal Istek (GET /)         -> HTTP 200
+SQL Injection Testi          -> HTTP 403
+XSS (Cross-Site Scripting)   -> HTTP 403

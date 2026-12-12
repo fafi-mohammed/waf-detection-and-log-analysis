@@ -1,0 +1,5 @@
+Senaryo: senaryo1_off
+----------------------------------------
+Normal Istek (GET /)         -> HTTP 200
+SQL Injection Testi          -> HTTP 200
+XSS (Cross-Site Scripting)   -> HTTP 200

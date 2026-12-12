@@ -1,0 +1,49 @@
+services:
+  target-app:
+    image: bkimminich/juice-shop:latest
+    container_name: target_juice_shop
+    networks:
+      - waf_lab_net
+
+  waf-proxy:
+    image: owasp/modsecurity-crs:nginx-alpine
+    container_name: modsec_waf
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - BACKEND=http://target-app:3000
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+      - MODSEC_RULE_ENGINE=On
+      - MODSEC_AUDIT_LOG=/var/log/nginx/modsec_audit.log
+      - MODSEC_AUDIT_LOG_TYPE=Serial
+      - MODSEC_AUDIT_ENGINE=RelevantOnly
+    volumes:
+      - ./results/logs:/var/log/nginx
+      - ./waf-configs/custom.conf:/etc/nginx/conf.d/modsecurity.conf
+      - ./waf-configs/custom_404.html:/usr/share/nginx/html/custom_404.html
+    depends_on:
+      - target-app
+    networks:
+      - waf_lab_net
+
+  auditor:
+    image: python:3.11-slim
+    container_name: waf_auditor
+    tty: true
+    command: >
+      bash -c "apt-get update && apt-get install -y curl &&
+               pip install --no-cache-dir wafw00f &&
+               tail -f /dev/null"
+    volumes:
+      - ./scripts:/scripts
+      - ./results:/results
+    depends_on:
+      - waf-proxy
+    networks:
+      - waf_lab_net
+
+networks:
+  waf_lab_net:
+    driver: bridge
